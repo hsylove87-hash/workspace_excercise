@@ -217,9 +217,9 @@
       <div class="group">
         <label>운동 시간</label>
         <div id="duration" class="choice-grid">
-          <button type="button" class="choice-btn active" data-value="5">5분</button>
-          <button type="button" class="choice-btn" data-value="10">10분</button>
-          <button type="button" class="choice-btn" data-value="20">20분</button>
+          <button type="button" class="choice-btn active" data-value="60">1시간</button>
+          <button type="button" class="choice-btn" data-value="120">2시간</button>
+          <button type="button" class="choice-btn" data-value="180">3시간</button>
         </div>
       </div>
       <div class="group">
@@ -272,9 +272,9 @@
     };
 
     const durationPresets = {
-      5: [1, 2, 2],
-      10: [3, 3, 4],
-      20: [6, 7, 7]
+      60: [20, 20, 20],
+      120: [40, 40, 40],
+      180: [60, 60, 60]
     };
 
     const conditionEl = document.getElementById("condition");
