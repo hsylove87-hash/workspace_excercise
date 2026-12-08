@@ -78,7 +78,6 @@
       font-weight: 600;
     }
 
-    select,
     button {
       width: 100%;
       border-radius: 12px;
@@ -88,8 +87,27 @@
       outline: none;
     }
 
-    select {
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 8px;
+    }
+
+    .choice-btn {
       background: #fff;
+      color: #355347;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid #cfe0d8;
+      cursor: pointer;
+    }
+
+    .choice-btn.active {
+      background: #e8f7f0;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: inset 0 0 0 1px var(--primary);
     }
 
     .actions {
@@ -189,29 +207,29 @@
     <section class="panel">
       <h2>추천 조건 선택</h2>
       <div class="group">
-        <label for="condition">컨디션</label>
-        <select id="condition">
-          <option value="좋음">좋음</option>
-          <option value="보통">보통</option>
-          <option value="피곤함">피곤함</option>
-        </select>
+        <label>컨디션</label>
+        <div id="condition" class="choice-grid">
+          <button type="button" class="choice-btn active" data-value="좋음">좋음</button>
+          <button type="button" class="choice-btn" data-value="보통">보통</button>
+          <button type="button" class="choice-btn" data-value="피곤함">피곤함</button>
+        </div>
       </div>
       <div class="group">
-        <label for="duration">운동 시간</label>
-        <select id="duration">
-          <option value="5">5분</option>
-          <option value="10">10분</option>
-          <option value="20">20분</option>
-        </select>
+        <label>운동 시간</label>
+        <div id="duration" class="choice-grid">
+          <button type="button" class="choice-btn active" data-value="5">5분</button>
+          <button type="button" class="choice-btn" data-value="10">10분</button>
+          <button type="button" class="choice-btn" data-value="20">20분</button>
+        </div>
       </div>
       <div class="group">
-        <label for="goal">운동 목표</label>
-        <select id="goal">
-          <option value="스트레칭">스트레칭</option>
-          <option value="체중 감량">체중 감량</option>
-          <option value="근력 향상">근력 향상</option>
-          <option value="자세 개선">자세 개선</option>
-        </select>
+        <label>운동 목표</label>
+        <div id="goal" class="choice-grid">
+          <button type="button" class="choice-btn active" data-value="스트레칭">스트레칭</button>
+          <button type="button" class="choice-btn" data-value="체중 감량">체중 감량</button>
+          <button type="button" class="choice-btn" data-value="근력 향상">근력 향상</button>
+          <button type="button" class="choice-btn" data-value="자세 개선">자세 개선</button>
+        </div>
       </div>
       <div class="actions">
         <button id="recommendBtn" class="btn-primary" type="button">오늘 루틴 추천받기</button>
@@ -282,6 +300,21 @@
         completeBtn.disabled = false;
         completeBtn.textContent = "운동 완료";
       }
+
+      function setupChoiceGroup(groupEl) {
+        const buttons = groupEl.querySelectorAll(".choice-btn");
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            buttons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+          });
+        });
+      }
+
+      function getSelectedValue(groupEl) {
+        const active = groupEl.querySelector(".choice-btn.active");
+        return active ? active.dataset.value : "";
+      }
     }
 
     function distributeMinutes(target, baseMins, scale) {
@@ -307,9 +340,9 @@
     }
 
     function renderRoutine() {
-      const goal = goalEl.value;
-      const condition = conditionEl.value;
-      const totalMin = Number(durationEl.value);
+      const goal = getSelectedValue(goalEl);
+      const condition = getSelectedValue(conditionEl);
+      const totalMin = Number(getSelectedValue(durationEl));
       const base = routinesByGoal[goal];
       const intensity = conditionIntensity[condition];
       const baseBuckets = durationPresets[totalMin] || [2, 2, 1];
@@ -340,6 +373,10 @@
         cardsEl.appendChild(card);
       });
     }
+
+    setupChoiceGroup(conditionEl);
+    setupChoiceGroup(durationEl);
+    setupChoiceGroup(goalEl);
 
     recommendBtn.addEventListener("click", renderRoutine);
 
