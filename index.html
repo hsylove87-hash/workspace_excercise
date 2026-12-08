@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 컨디션 운동 추천</title>
+  <style>
+    :root {
+      --bg: #f3f8f6;
+      --card: #ffffff;
+      --text: #1d2b24;
+      --sub: #5a6c63;
+      --primary: #2f9e71;
+      --primary-dark: #217857;
+      --ok: #1f8a5a;
+      --line: #dce8e2;
+      --shadow: 0 8px 20px rgba(31, 56, 45, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eaf5f0 0%, var(--bg) 100%);
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 20px 16px 28px;
+    }
+
+    .title {
+      margin: 10px 0 6px;
+      font-size: clamp(1.45rem, 3.8vw, 2rem);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--sub);
+      font-size: 0.96rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .panel h2 {
+      margin: 2px 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .group {
+      margin-bottom: 12px;
+    }
+
+    .group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--sub);
+      font-weight: 600;
+    }
+
+    select,
+    button {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    select {
+      background: #fff;
+    }
+
+    .actions {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      border: 1px solid #b9d8c8;
+      background: #f4fbf7;
+      color: #24543f;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      display: none;
+    }
+
+    .status.done {
+      display: block;
+      background: #e7f7ef;
+      color: var(--ok);
+      border: 1px solid #bde8cf;
+    }
+
+    .status.pending {
+      display: block;
+      background: #f2f4f3;
+      color: #607066;
+      border: 1px solid #e0e6e2;
+    }
+
+    .cards {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+    }
+
+    .meta {
+      margin: 0 0 8px;
+      color: var(--sub);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .desc {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+
+    @media (min-width: 640px) {
+      .actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1 class="title">오늘 컨디션 기반 운동 추천</h1>
+    <p class="subtitle">컨디션·운동 시간·목표를 고르면 오늘 루틴을 추천해드려요.</p>
+
+    <section class="panel">
+      <h2>추천 조건 선택</h2>
+      <div class="group">
+        <label for="condition">컨디션</label>
+        <select id="condition">
+          <option value="좋음">좋음</option>
+          <option value="보통">보통</option>
+          <option value="피곤함">피곤함</option>
+        </select>
+      </div>
+      <div class="group">
+        <label for="duration">운동 시간</label>
+        <select id="duration">
+          <option value="5">5분</option>
+          <option value="10">10분</option>
+          <option value="20">20분</option>
+        </select>
+      </div>
+      <div class="group">
+        <label for="goal">운동 목표</label>
+        <select id="goal">
+          <option value="스트레칭">스트레칭</option>
+          <option value="체중 감량">체중 감량</option>
+          <option value="근력 향상">근력 향상</option>
+          <option value="자세 개선">자세 개선</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button id="recommendBtn" class="btn-primary" type="button">오늘 루틴 추천받기</button>
+        <button id="completeBtn" class="btn-secondary" type="button">운동 완료</button>
+      </div>
+      <div id="statusBox" class="status pending">아직 오늘 운동을 완료하지 않았어요.</div>
+    </section>
+
+    <section id="cards" class="cards" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const routinesByGoal = {
+      "스트레칭": [
+        { name: "목·어깨 스트레치", baseMin: 2, baseReps: 2, desc: "목과 어깨 긴장을 풀어 상체를 가볍게 만듭니다." },
+        { name: "고양이-소 자세", baseMin: 2, baseReps: 8, desc: "척추를 부드럽게 움직여 허리 부담을 줄입니다." },
+        { name: "햄스트링 스트레치", baseMin: 3, baseReps: 2, desc: "허벅지 뒤쪽을 늘려 하체 유연성을 개선합니다." }
+      ],
+      "체중 감량": [
+        { name: "점핑잭", baseMin: 2, baseReps: 30, desc: "전신을 빠르게 움직여 심박수를 올립니다." },
+        { name: "마운틴 클라이머", baseMin: 2, baseReps: 20, desc: "복부와 하체를 함께 사용해 칼로리 소모를 높입니다." },
+        { name: "버피(저강도 변형 가능)", baseMin: 2, baseReps: 10, desc: "짧은 시간에 전신을 자극하는 대표 인터벌 동작입니다." }
+      ],
+      "근력 향상": [
+        { name: "스쿼트", baseMin: 3, baseReps: 12, desc: "하체와 코어 근육을 고르게 강화합니다." },
+        { name: "푸시업", baseMin: 3, baseReps: 10, desc: "가슴·어깨·팔 중심의 상체 근력을 키웁니다." },
+        { name: "플랭크", baseMin: 2, baseReps: 3, desc: "코어 안정성을 높이고 자세 유지 능력을 향상시킵니다." }
+      ],
+      "자세 개선": [
+        { name: "벽 기대기 자세", baseMin: 2, baseReps: 3, desc: "중립 정렬을 익혀 바른 자세 감각을 만듭니다." },
+        { name: "브릿지", baseMin: 3, baseReps: 12, desc: "둔근과 코어를 활성화해 골반 정렬을 돕습니다." },
+        { name: "버드독", baseMin: 3, baseReps: 10, desc: "척추 안정성을 높여 흔들림 없는 자세를 만듭니다." }
+      ]
+    };
+
+    const conditionIntensity = {
+      "좋음": { minScale: 1.15, repScale: 1.2, tip: "오늘 컨디션이 좋아 강도를 약간 높여 진행합니다." },
+      "보통": { minScale: 1.0, repScale: 1.0, tip: "기본 강도로 안정적으로 진행합니다." },
+      "피곤함": { minScale: 0.8, repScale: 0.75, tip: "무리하지 않도록 강도를 낮추고 호흡에 집중합니다." }
+    };
+
+    const durationPresets = {
+      5: [1, 2, 2],
+      10: [3, 3, 4],
+      20: [6, 7, 7]
+    };
+
+    const conditionEl = document.getElementById("condition");
+    const durationEl = document.getElementById("duration");
+    const goalEl = document.getElementById("goal");
+    const cardsEl = document.getElementById("cards");
+    const statusBox = document.getElementById("statusBox");
+    const recommendBtn = document.getElementById("recommendBtn");
+    const completeBtn = document.getElementById("completeBtn");
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const doneStorageKey = `workoutDone-${todayKey}`;
+
+    function setStatus(done) {
+      if (done) {
+        statusBox.className = "status done";
+        statusBox.textContent = "오늘 운동 완료! 정말 잘하셨어요 💪";
+        completeBtn.disabled = true;
+        completeBtn.textContent = "완료됨";
+      } else {
+        statusBox.className = "status pending";
+        statusBox.textContent = "아직 오늘 운동을 완료하지 않았어요.";
+        completeBtn.disabled = false;
+        completeBtn.textContent = "운동 완료";
+      }
+    }
+
+    function distributeMinutes(target, baseMins, scale) {
+      const scaled = baseMins.map((m) => Math.max(1, Math.round(m * scale)));
+      const sum = scaled.reduce((a, b) => a + b, 0);
+      const ratio = target / sum;
+      const adjusted = scaled.map((m) => Math.max(1, Math.round(m * ratio)));
+
+      let diff = target - adjusted.reduce((a, b) => a + b, 0);
+      let idx = 0;
+      while (diff !== 0) {
+        const i = idx % adjusted.length;
+        if (diff > 0) {
+          adjusted[i] += 1;
+          diff -= 1;
+        } else if (adjusted[i] > 1) {
+          adjusted[i] -= 1;
+          diff += 1;
+        }
+        idx += 1;
+      }
+      return adjusted;
+    }
+
+    function renderRoutine() {
+      const goal = goalEl.value;
+      const condition = conditionEl.value;
+      const totalMin = Number(durationEl.value);
+      const base = routinesByGoal[goal];
+      const intensity = conditionIntensity[condition];
+      const baseBuckets = durationPresets[totalMin] || [2, 2, 1];
+      const minutes = distributeMinutes(totalMin, baseBuckets, intensity.minScale);
+
+      cardsEl.innerHTML = "";
+
+      const tipCard = document.createElement("article");
+      tipCard.className = "card";
+      tipCard.innerHTML = `
+        <h3>오늘 루틴 가이드</h3>
+        <p class="desc">${intensity.tip}</p>
+      `;
+      cardsEl.appendChild(tipCard);
+
+      base.forEach((item, index) => {
+        const reps = Math.max(1, Math.round(item.baseReps * intensity.repScale));
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${item.name}</h3>
+          <p class="meta">
+            <span>운동 시간: ${minutes[index]}분</span>
+            <span>반복 횟수: ${reps}회</span>
+          </p>
+          <p class="desc">${item.desc}</p>
+        `;
+        cardsEl.appendChild(card);
+      });
+    }
+
+    recommendBtn.addEventListener("click", renderRoutine);
+
+    completeBtn.addEventListener("click", () => {
+      localStorage.setItem(doneStorageKey, "true");
+      setStatus(true);
+    });
+
+    const alreadyDone = localStorage.getItem(doneStorageKey) === "true";
+    setStatus(alreadyDone);
+    renderRoutine();
+  </script>
+</body>
+</html>
