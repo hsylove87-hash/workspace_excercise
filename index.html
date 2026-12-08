@@ -300,21 +300,24 @@
         completeBtn.disabled = false;
         completeBtn.textContent = "운동 완료";
       }
+    }
 
-      function setupChoiceGroup(groupEl) {
-        const buttons = groupEl.querySelectorAll(".choice-btn");
-        buttons.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            buttons.forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-          });
+    function setupChoiceGroup(groupEl, onChange) {
+      const buttons = groupEl.querySelectorAll(".choice-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (typeof onChange === "function") {
+            onChange();
+          }
         });
-      }
+      });
+    }
 
-      function getSelectedValue(groupEl) {
-        const active = groupEl.querySelector(".choice-btn.active");
-        return active ? active.dataset.value : "";
-      }
+    function getSelectedValue(groupEl) {
+      const active = groupEl.querySelector(".choice-btn.active");
+      return active ? active.dataset.value : "";
     }
 
     function distributeMinutes(target, baseMins, scale) {
@@ -374,9 +377,9 @@
       });
     }
 
-    setupChoiceGroup(conditionEl);
-    setupChoiceGroup(durationEl);
-    setupChoiceGroup(goalEl);
+    setupChoiceGroup(conditionEl, renderRoutine);
+    setupChoiceGroup(durationEl, renderRoutine);
+    setupChoiceGroup(goalEl, renderRoutine);
 
     recommendBtn.addEventListener("click", renderRoutine);
 
